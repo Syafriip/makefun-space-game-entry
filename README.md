@@ -21,7 +21,7 @@ everything you find.
 - **Scan**: get close to a planet and hold S. The scan ring answers with planet
   type, resource and Data. Scanning every body in a system charts it.
 - **Survive**: skim gas giants for free fuel, or dock at the 3 Guild stations
-  (D) and spend Data on refuel, a storm shield, or bigger tanks. Storm systems
+  (E) and spend Data on refuel, a storm shield, or bigger tanks. Storm systems
   bleed hull without a shield.
 - **Discover**: fuel caches, a wormhole pair that crosses the Veil for free, a
   derelict with a salvage-or-leave choice, and two Lost Gates that open when a
