@@ -161,31 +161,46 @@ export function createRenderer(canvas) {
 
   function drawMap(state) {
     ctx.drawImage(nebula, 0, 0);
-    // Sector bands.
+    // Sector bands. Each sector carries its own colour language, so the
+    // three zones read as different places even shrunk to a thumbnail:
+    // The Shallows in survey blue, The Veil Deep in violet, The Far Reach
+    // in ember. The wash is the map's identity, not decoration.
+    const SECTOR_TINTS = ['rgba(42,90,158,0.10)', 'rgba(106,42,158,0.13)', 'rgba(158,74,42,0.10)'];
+    const SECTOR_TEXT = ['#7fa8e8', '#c09aee', '#f0a080'];
     ctx.font = '700 13px system-ui, sans-serif';
     ctx.textAlign = 'left';
     for (let s = 0; s < 3; s += 1) {
       const x0 = mx(90 + s * 360);
       const x1 = mx(90 + (s + 1) * 360);
-      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      ctx.fillStyle = SECTOR_TINTS[s];
       ctx.fillRect(x0, MAP.y0, x1 - x0, MAP.h);
-      ctx.fillStyle = '#8a93a8';
+      ctx.fillStyle = SECTOR_TEXT[s];
       ctx.fillText(`${SECTORS[s].toUpperCase()}  —  ${sectorCharted(state.galaxy, s)}/8 charted`, x0 + 8, MAP.y0 + 20);
     }
-    // Gates.
+    // Gates. An open gate is the game's visual anchor: bigger diamond plus
+    // a breathing glow ring, so it reads at any scale. Closed gates stay
+    // small and grey — a destination, not yet a door.
     for (const gate of state.galaxy.gates) {
       const gx = mx(gate.x);
       const gy = my(gate.y);
+      if (gate.open) {
+        ctx.strokeStyle = 'rgba(127,224,168,0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 24 + Math.sin(state.time * 2) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.save();
       ctx.translate(gx, gy);
       ctx.rotate(Math.PI / 4);
       ctx.fillStyle = gate.open ? '#7fe0a8' : '#5a6274';
-      ctx.fillRect(-9, -9, 18, 18);
+      const half = gate.open ? 13 : 9;
+      ctx.fillRect(-half, -half, half * 2, half * 2);
       ctx.restore();
       ctx.fillStyle = gate.open ? '#7fe0a8' : '#8a93a8';
-      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.font = gate.open ? '700 12px system-ui, sans-serif' : '600 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(gate.open ? `${gate.name} — OPEN` : gate.name, gx, gy - 26);
+      ctx.fillText(gate.open ? `${gate.name} — OPEN` : gate.name, gx, gy - 30);
     }
     // Route line from the current system to the selected one.
     const current = state.galaxy.systems[state.currentSystem];
@@ -277,6 +292,14 @@ export function createRenderer(canvas) {
     const sys = state.galaxy.systems[state.currentSystem];
     const camX = W / 2 - state.ship.x;
     const camY = H / 2 - state.ship.y;
+    // Shot framing: screenshot scenes zoom the camera onto the ship so the
+    // ship, her trail and the scan ring stay readable when the frame is
+    // shrunk to a contact-sheet thumbnail. Live play always uses 1.
+    const z = state.shotZoom || 1;
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(z, z);
+    ctx.translate(-W / 2, -H / 2);
     // Storm haze.
     if (sys.storm && !state.ship.shield) {
       ctx.fillStyle = 'rgba(224,90,46,0.10)';
@@ -342,6 +365,20 @@ export function createRenderer(canvas) {
       ctx.textAlign = 'center';
       ctx.fillText(`SCANNING ${state.scan.planet.name.toUpperCase()} — ${Math.floor(state.scan.progress * 100)}%`, px, py - state.scan.planet.radius - 30);
     }
+    // Drift vector: the direction the ship is actually moving.
+    const speed = Math.hypot(state.ship.vx, state.ship.vy);
+    if (speed > 30) {
+      const nx = state.ship.vx / speed;
+      const ny = state.ship.vy / speed;
+      ctx.strokeStyle = 'rgba(223,230,242,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + nx * 26, H / 2 + ny * 26);
+      ctx.lineTo(W / 2 + nx * 58, H / 2 + ny * 58);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // Screen-space notes stay unscaled so they sit where the HUD expects.
     // Skim hint.
     if (state.skimming) {
       ctx.fillStyle = '#7fe0a8';
@@ -355,18 +392,6 @@ export function createRenderer(canvas) {
       ctx.font = '700 14px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('⚠ STORM SYSTEM — HULL BLEEDING. FIT A SHIELD AT A STATION.', W / 2, 92);
-    }
-    // Drift vector: the direction the ship is actually moving.
-    const speed = Math.hypot(state.ship.vx, state.ship.vy);
-    if (speed > 30) {
-      const nx = state.ship.vx / speed;
-      const ny = state.ship.vy / speed;
-      ctx.strokeStyle = 'rgba(223,230,242,0.6)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 + nx * 26, H / 2 + ny * 26);
-      ctx.lineTo(W / 2 + nx * 58, H / 2 + ny * 58);
-      ctx.stroke();
     }
     // Scanned-planet data panel.
     const scanned = [...sys.planets].reverse().find((p) => p.scanned);

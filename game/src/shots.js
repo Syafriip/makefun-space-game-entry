@@ -103,7 +103,11 @@ function gasGiantSystem(state) {
 export function stageShot(name, state) {
   resetState(state);
   state.view = 'flight';
+  state.shotZoom = 1;
   if (name === 'drift') {
+    // Zoom the flight camera onto the ship: at contact-sheet scale the
+    // small row is ~230 px wide, and the unzoomed frame was a dark blur.
+    state.shotZoom = 1.7;
     const sys = gasGiantSystem(state);
     jumpTo(state, sys.id);
     const gas = sys.planets.find((p) => p.type === 'gas');
@@ -117,6 +121,9 @@ export function stageShot(name, state) {
     return { screen: 'flight' };
   }
   if (name === 'discovery') {
+    // No zoom here: the choice panel already carries this frame at any
+    // scale, and zooming only blows the star up over the planets.
+    state.shotZoom = 1;
     jumpTo(state, 11);
     const pos = discoveryPosition({ kind: 'derelict' });
     flyTo(state, pos.x - 90, pos.y + 40);
@@ -133,7 +140,9 @@ export function stageShot(name, state) {
     }
     state.view = 'map';
     state.selected = state.galaxy.systems[8];
-    say(state, 'The Long Gate stands open — The Veil Deep waits.');
+    // The fuel figure is real state, not staging text: name the tanks as
+    // they are, and the route ahead as the decision.
+    say(state, `FUEL ${Math.floor(state.ship.fuel)} — the Long Gate stands open. The Deep waits: 8 systems, mind the tanks.`);
     return { screen: 'map' };
   }
   // chart (default): a mid-survey star map.

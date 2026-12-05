@@ -43,6 +43,14 @@ const PLANET_NAMES = [
   'Juno', 'Keth', 'Lira', 'Morrow', 'Ness', 'Orin', 'Pell', 'Quill', 'Rook',
   'Sable', 'Tove', 'Ulm', 'Vessa', 'Wren', 'Yara', 'Zev', 'Alder', 'Bryn',
   'Corin', 'Dara', 'Ember', 'Fable', 'Greer', 'Hollow', 'Iris', 'Jove',
+  // Appended in the R2 revision: the galaxy holds up to ~69 planets and the
+  // old 35-name list wrapped, so the same name recurred in different
+  // systems. Appending keeps the first 35 assignments identical.
+  'Aldous', 'Briar', 'Caspian', 'Delia', 'Elowen', 'Fenwick', 'Galen',
+  'Hester', 'Ilya', 'Jasper', 'Kira', 'Lark', 'Maren', 'Nadia', 'Oren',
+  'Petra', 'Quinn', 'Rowan', 'Sana', 'Tamsin', 'Ulric', 'Veda', 'Wilder',
+  'Xanthe', 'Yusuf', 'Zelda', 'Ambrose', 'Beryl', 'Cato', 'Dunstan', 'Elara',
+  'Frost', 'Gideon', 'Hazel',
 ];
 
 /** Build the whole galaxy from the seed. Pure: same seed, same galaxy. */

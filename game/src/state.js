@@ -33,6 +33,9 @@ export function createState() {
     skimLogged: false,
     stormWarning: false,
     best: 0,
+    // Screenshot framing: flight-camera zoom for ?shot= scenes (1 = live
+    // play). Set by shots.js per scene; resetState restores it to 1.
+    shotZoom: 1,
   };
 }
 
